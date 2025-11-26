@@ -38,6 +38,19 @@ if (!require("ggplot2", quietly = TRUE)) {
 
 cat("所有必要的包已加载完成！\n\n")
 
+# 创建输出目录（如果不存在）
+output_figures_dir <- "../output/figures"
+output_tables_dir <- "../output/tables"
+if (!dir.exists(output_figures_dir)) {
+  dir.create(output_figures_dir, recursive = TRUE)
+  cat("已创建输出目录：", output_figures_dir, "\n")
+}
+if (!dir.exists(output_tables_dir)) {
+  dir.create(output_tables_dir, recursive = TRUE)
+  cat("已创建输出目录：", output_tables_dir, "\n")
+}
+cat("\n")
+
 # ============================================================================
 # 第二部分：创建原始数据矩阵（细胞×基因）
 # ============================================================================
@@ -308,14 +321,14 @@ print(head(variable_genes, 10))
 # - 表达量变异程度（y轴）
 # - 红色点表示被选为高变基因的基因
 cat("\n正在生成高变基因可视化图...\n")
-png("variable_features_plot.png", width = 800, height = 600)
+png(file.path(output_figures_dir, "variable_features_plot.png"), width = 800, height = 600)
 print(LabelPoints(
   plot = VariableFeaturePlot(seurat_obj),
   points = head(variable_genes, 10),
   repel = TRUE
 ))
 dev.off()
-cat("高变基因可视化图已保存为：variable_features_plot.png\n")
+cat("高变基因可视化图已保存为：", file.path(output_figures_dir, "variable_features_plot.png"), "\n")
 
 # ----------------------------------------------------------------------------
 # 数据缩放（Scaling）
@@ -426,10 +439,10 @@ cat("前10个主成分累计解释的变异比例：",
 
 # 可视化PCA结果
 cat("\n正在生成PCA可视化图...\n")
-png("pca_plot.png", width = 1200, height = 400)
+png(file.path(output_figures_dir, "pca_plot.png"), width = 1200, height = 400)
 print(DimPlot(seurat_obj, reduction = "pca", dims = c(1, 2)))
 dev.off()
-cat("PCA可视化图已保存为：pca_plot.png\n")
+cat("PCA可视化图已保存为：", file.path(output_figures_dir, "pca_plot.png"), "\n")
 
 # 查看哪些基因对每个主成分贡献最大
 cat("\n对PC1贡献最大的前5个基因：\n")
@@ -485,10 +498,10 @@ print(umap_coords[1:5, ])
 
 # 可视化UMAP结果
 cat("\n正在生成UMAP可视化图...\n")
-png("umap_plot.png", width = 800, height = 600)
+png(file.path(output_figures_dir, "umap_plot.png"), width = 800, height = 600)
 print(DimPlot(seurat_obj, reduction = "umap", label = TRUE))
 dev.off()
-cat("UMAP可视化图已保存为：umap_plot.png\n")
+cat("UMAP可视化图已保存为：", file.path(output_figures_dir, "umap_plot.png"), "\n")
 
 cat("\n降维分析完成！\n")
 cat("现在每个细胞可以用2个数字（UMAP坐标）来描述，而不是2000个基因！\n\n")
@@ -614,10 +627,10 @@ for (cluster_id in sort(unique(cluster_labels))) {
 
 # 可视化聚类结果
 cat("\n正在生成聚类结果可视化图...\n")
-png("clustering_plot.png", width = 800, height = 600)
+png(file.path(output_figures_dir, "clustering_plot.png"), width = 800, height = 600)
 print(DimPlot(seurat_obj, reduction = "umap", label = TRUE, pt.size = 0.5))
 dev.off()
-cat("聚类结果可视化图已保存为：clustering_plot.png\n")
+cat("聚类结果可视化图已保存为：", file.path(output_figures_dir, "clustering_plot.png"), "\n")
 
 cat("\n聚类分析完成！\n")
 cat("每个细胞现在都有一个'簇标签'，表示它属于哪个细胞类型组。\n\n")
@@ -637,7 +650,7 @@ cat(separator_line, "\n")
 cat("正在生成带聚类标签的UMAP图...\n")
 
 # 创建更美观的UMAP图
-png("umap_with_clusters.png", width = 1000, height = 800)
+png(file.path(output_figures_dir, "umap_with_clusters.png"), width = 1000, height = 800)
 print(DimPlot(
   seurat_obj, 
   reduction = "umap", 
@@ -647,7 +660,7 @@ print(DimPlot(
   group.by = "seurat_clusters"  # 按聚类结果分组
 ))
 dev.off()
-cat("带聚类标签的UMAP图已保存为：umap_with_clusters.png\n")
+cat("带聚类标签的UMAP图已保存为：", file.path(output_figures_dir, "umap_with_clusters.png"), "\n")
 
 # ----------------------------------------------------------------------------
 # 识别每个簇的特征基因
@@ -722,7 +735,7 @@ top_markers_per_cluster <- all_markers %>%
   top_n(n = 3, wt = avg_log2FC)
 
 # 创建热图
-png("marker_genes_heatmap.png", width = 1200, height = 800)
+png(file.path(output_figures_dir, "marker_genes_heatmap.png"), width = 1200, height = 800)
 print(DoHeatmap(
   seurat_obj,
   features = top_markers_per_cluster$gene,
@@ -730,7 +743,7 @@ print(DoHeatmap(
   size = 3
 ))
 dev.off()
-cat("特征基因表达热图已保存为：marker_genes_heatmap.png\n")
+cat("特征基因表达热图已保存为：", file.path(output_figures_dir, "marker_genes_heatmap.png"), "\n")
 
 # 创建特征基因的UMAP表达图
 cat("\n正在生成特征基因UMAP表达图...\n")
@@ -742,7 +755,7 @@ top1_markers <- all_markers %>%
 
 # 可视化前4个特征基因
 if (length(top1_markers$gene) >= 4) {
-  png("marker_genes_umap.png", width = 1600, height = 1200)
+  png(file.path(output_figures_dir, "marker_genes_umap.png"), width = 1600, height = 1200)
   print(FeaturePlot(
     seurat_obj,
     features = head(top1_markers$gene, 4),
@@ -751,7 +764,7 @@ if (length(top1_markers$gene) >= 4) {
     pt.size = 0.3
   ))
   dev.off()
-  cat("特征基因UMAP表达图已保存为：marker_genes_umap.png\n")
+  cat("特征基因UMAP表达图已保存为：", file.path(output_figures_dir, "marker_genes_umap.png"), "\n")
 }
 
 cat("\n结果分析和可视化完成！\n\n")
@@ -822,26 +835,26 @@ cat("\n正在保存结果到文件...\n")
 write.csv(
   data.frame(cell = names(cluster_labels_vector), 
              cluster = cluster_labels_vector),
-  file = "cluster_labels.csv",
+  file = file.path(output_tables_dir, "cluster_labels.csv"),
   row.names = FALSE
 )
-cat("   聚类标签已保存为：cluster_labels.csv\n")
+cat("   聚类标签已保存为：", file.path(output_tables_dir, "cluster_labels.csv"), "\n")
 
 # 保存特征基因列表
 write.csv(
   all_markers,
-  file = "marker_genes.csv",
+  file = file.path(output_tables_dir, "marker_genes.csv"),
   row.names = FALSE
 )
-cat("   特征基因列表已保存为：marker_genes.csv\n")
+cat("   特征基因列表已保存为：", file.path(output_tables_dir, "marker_genes.csv"), "\n")
 
 # 保存可视化坐标
 write.csv(
   umap_with_clusters,
-  file = "umap_coordinates_with_clusters.csv",
+  file = file.path(output_tables_dir, "umap_coordinates_with_clusters.csv"),
   row.names = FALSE
 )
-cat("   可视化坐标已保存为：umap_coordinates_with_clusters.csv\n")
+cat("   可视化坐标已保存为：", file.path(output_tables_dir, "umap_coordinates_with_clusters.csv"), "\n")
 
 # ----------------------------------------------------------------------------
 # 总结：数据转换过程
@@ -899,16 +912,18 @@ cat("单细胞聚类分析教程完成！\n")
 cat(separator_line, "\n\n")
 
 cat("生成的文件：\n")
-cat("  - variable_features_plot.png：高变基因识别图\n")
-cat("  - pca_plot.png：PCA降维结果图\n")
-cat("  - umap_plot.png：UMAP降维结果图\n")
-cat("  - clustering_plot.png：聚类结果图\n")
-cat("  - umap_with_clusters.png：带聚类标签的UMAP图\n")
-cat("  - marker_genes_heatmap.png：特征基因表达热图\n")
-cat("  - marker_genes_umap.png：特征基因UMAP表达图\n")
-cat("  - cluster_labels.csv：聚类标签\n")
-cat("  - marker_genes.csv：特征基因列表\n")
-cat("  - umap_coordinates_with_clusters.csv：可视化坐标和簇标签\n\n")
+cat("  图表文件（保存在 output/figures/）：\n")
+cat("    - variable_features_plot.png：高变基因识别图\n")
+cat("    - pca_plot.png：PCA降维结果图\n")
+cat("    - umap_plot.png：UMAP降维结果图\n")
+cat("    - clustering_plot.png：聚类结果图\n")
+cat("    - umap_with_clusters.png：带聚类标签的UMAP图\n")
+cat("    - marker_genes_heatmap.png：特征基因表达热图\n")
+cat("    - marker_genes_umap.png：特征基因UMAP表达图\n")
+cat("  数据文件（保存在 output/tables/）：\n")
+cat("    - cluster_labels.csv：聚类标签\n")
+cat("    - marker_genes.csv：特征基因列表\n")
+cat("    - umap_coordinates_with_clusters.csv：可视化坐标和簇标签\n\n")
 
 cat("感谢使用本教程！\n")
 

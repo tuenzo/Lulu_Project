@@ -1,0 +1,97 @@
+# R相关文件
+*.Rhistory
+*.RData
+*.Ruserdata
+.Rproj.user/
+.Rhistory
+.Rapp.history
+.RData
+.Ruserdata
+
+# R包安装临时文件
+.Rcheck/
+.Rinstignore
+*.tar.gz
+*.zip
+
+# 输出文件
+*.png
+*.pdf
+*.jpg
+*.jpeg
+*.svg
+*.csv
+*.tsv
+*.xlsx
+*.xls
+
+# 数据文件（如果包含敏感数据）
+data/raw/
+data/processed/
+*.h5
+*.h5ad
+*.loom
+*.mtx
+
+# 临时文件
+*.tmp
+*.temp
+*.log
+*.out
+*.swp
+*.swo
+*~
+
+# macOS系统文件
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# 编辑器文件
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.code-workspace
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# Python（如果有）
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# 其他
+*.bak
+*.backup
+*.orig
+.cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 特定项目输出
+output/
+results/
+figures/
+plots/
+*.html
+*.Rmd
+
